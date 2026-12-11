@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e4b3b">
+<title>Powder Coating Lab — Surface Engineering and Industrial Chemistry</title>
+<style>
+:root{
+  --ivory:#f5efe2;--paper:#fbf8f0;--sand:#ece3d1;
+  --emerald:#0e4b3b;--emerald-d:#082f25;--emerald-m:#1b6b55;--emerald-l:#3aa07f;
+  --copper:#b4602b;--copper-l:#d98b53;--burnt:#9a4217;
+  --graphite:#23272a;--graphite-2:#3a4044;--muted:#5d6256;
+  --line:rgba(35,39,42,.16);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Consolas,Menlo,monospace;
+  --metal:linear-gradient(135deg,#9a4217 0%,#d98b53 38%,#b4602b 62%,#7c3410 100%);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--ivory);color:var(--graphite);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--copper);outline-offset:3px;border-radius:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;margin:0}
+p{margin:0}
+
+/* header */
+header.top{position:sticky;top:0;z-index:50;background:rgba(245,239,226,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{height:68px;display:flex;align-items:center;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand svg{width:38px;height:38px;flex:none}
+.brand b{display:block;font:600 18px/1.1 var(--serif);letter-spacing:.01em}
+.brand small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+nav.main{display:flex;gap:2px}
+nav.main a{padding:8px 13px;font-size:14px;color:var(--graphite-2);border-radius:4px;position:relative}
+nav.main a:hover{color:var(--emerald)}
+nav.main a::after{content:"";position:absolute;left:13px;right:13px;bottom:3px;height:2px;background:var(--copper);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+nav.main a:hover::after,nav.main a.cur::after{transform:scaleX(1)}
+.badge{font-size:12px;color:var(--emerald);border:1px solid rgba(14,75,59,.35);padding:5px 11px;border-radius:99px;white-space:nowrap}
+.menu-btn{display:none;width:42px;height:42px;border:1px solid var(--line);background:transparent;border-radius:6px}
+.menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:18px;height:2px;background:var(--graphite);position:relative;margin:auto;transition:.2s}
+.menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0}
+.menu-btn span::before{top:-6px}.menu-btn span::after{top:6px}
+.menu-btn[aria-expanded=true] span{background:transparent}
+.menu-btn[aria-expanded=true] span::before{top:0;transform:rotate(45deg)}
+.menu-btn[aria-expanded=true] span::after{top:0;transform:rotate(-45deg)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:4px;border:1px solid rgba(14,75,59,.55);background:transparent;font-weight:600;font-size:14.5px;color:var(--emerald);transition:background .2s,color .2s,transform .2s,box-shadow .2s}
+.btn:hover{background:var(--emerald);color:#fff}
+.btn:active{transform:translateY(1px)}
+.btn.pri{border-color:transparent;color:#fff;background:var(--metal);box-shadow:0 6px 16px rgba(154,66,23,.28),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.pri:hover{filter:brightness(1.08);background:var(--metal)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;pointer-events:none}
+.dark .btn{color:#efe7d6;border-color:rgba(239,231,214,.4)}
+.dark .btn:hover{background:#efe7d6;color:var(--emerald-d)}
+.dark .btn.pri{color:#fff}
+
+/* hero */
+.hero{padding:56px 0 64px;background:radial-gradient(ellipse at 88% 0,rgba(180,96,43,.14),transparent 45%),linear-gradient(180deg,var(--ivory),var(--sand))}
+.hero .grid{display:grid;grid-template-columns:5fr 6.4fr;gap:44px;align-items:center}
+.hero .grid>div:first-child{display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:clamp(36px,4.6vw,62px);line-height:1.04;margin-bottom:22px;max-width:15ch}
+.hero .lede{font-size:17.5px;color:var(--graphite-2);max-width:46ch}
+.hero .actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 34px}
+/* aligned fact row: three equal columns, thin dividers */
+.facts-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);padding-top:18px}
+.facts-mini div{font-size:13px;color:var(--muted);line-height:1.35;padding:0 16px;border-left:1px solid var(--line)}
+.facts-mini div:first-child{padding-left:0;border-left:0}
+.facts-mini b{display:block;font:600 clamp(17px,1.9vw,22px)/1.15 var(--serif);color:var(--emerald);margin-bottom:3px;white-space:nowrap}
+.stage{margin:0;border-radius:8px;overflow:hidden;background:var(--emerald-d);box-shadow:0 30px 60px -24px rgba(8,47,37,.65),0 0 0 1px rgba(8,47,37,.8)}
+.stage-canvas{aspect-ratio:16/11.5;position:relative}
+.stage canvas,.simcanvas canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.phase{display:flex;border-top:1px solid rgba(239,231,214,.14);background:#06261e}
+.phase span{flex:1;padding:11px 8px;font-size:12.5px;text-align:center;color:rgba(239,231,214,.5);border-right:1px solid rgba(239,231,214,.1);transition:.3s}
+.phase span:last-child{border:0}
+.phase span.on{color:#fff;background:linear-gradient(180deg,rgba(180,96,43,.5),rgba(154,66,23,.35))}
+.rule{height:4px;background:var(--metal)}
+
+/* sections */
+.sec{padding:84px 0;position:relative}
+.sec.paper{background:var(--paper)}
+.sec.sand{background:var(--sand)}
+.sec.dark{background:radial-gradient(ellipse at 15% 0,rgba(58,160,127,.22),transparent 50%),linear-gradient(180deg,var(--emerald) 0,var(--emerald-d) 100%);color:#efe7d6}
+.sec.graph{background:linear-gradient(180deg,#2a2f32,#1c2022);color:#efe7d6}
+.head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:44px}
+.head h2{font-size:clamp(30px,3.7vw,46px);line-height:1.1}
+.head p{color:var(--muted);max-width:52ch;font-size:16px}
+.dark .head p,.graph .head p{color:rgba(239,231,214,.72)}
+.rv{opacity:1}
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+.js .rv.in{opacity:1;transform:none}
+
+/* process */
+.prep{margin:0 0 50px;padding:22px 24px 16px;background:var(--ivory);border:1px solid var(--line);border-radius:6px}
+.prep svg{width:100%;height:auto;display:block}
+.prep figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.routes{display:grid;grid-template-columns:1fr 1px 1fr;gap:44px}
+.routes .vr{background:linear-gradient(180deg,transparent,var(--copper),transparent)}
+.route h3{font-size:27px;margin-bottom:10px}
+.route>p{color:var(--graphite-2);margin-bottom:22px}
+.tag{display:inline-block;font-size:12.5px;padding:3px 10px;border-radius:99px;border:1px solid var(--emerald);color:var(--emerald);margin:0 6px 14px 0}
+.route.pl .tag{border-color:var(--burnt);color:var(--burnt)}
+ol.seq{list-style:none;margin:0;padding:0;counter-reset:s;position:relative}
+ol.seq li{counter-increment:s;position:relative;padding:0 0 20px 54px;font-size:15px;color:var(--graphite-2)}
+ol.seq li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 15px var(--serif);color:#fff;background:var(--emerald);z-index:1}
+.route.pl ol.seq li::before{background:var(--burnt)}
+ol.seq li::after{content:"";position:absolute;left:16.5px;top:34px;bottom:0;width:1px;background:var(--line)}
+ol.seq li:last-child{padding-bottom:0}ol.seq li:last-child::after{display:none}
+ol.seq b{display:block;color:var(--graphite);font-size:15.5px;margin-bottom:1px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);margin:56px 0 0;border-top:2px solid var(--graphite);border-bottom:1px solid var(--line)}
+.facts div{padding:22px 20px 22px 0}
+.facts div+div{padding-left:22px;border-left:1px solid var(--line)}
+.facts dt{font:600 30px/1.1 var(--serif);color:var(--emerald);margin-bottom:6px}
+.facts div:nth-child(4) dt{color:var(--burnt)}
+.facts dd{margin:0;font-size:13.5px;color:var(--muted);line-height:1.4}
+.note{font-size:13px;color:var(--muted);margin-top:16px;max-width:90ch}
+
+/* lab */
+.tabs{display:inline-flex;border:1px solid rgba(239,231,214,.3);border-radius:5px;overflow:hidden;margin-bottom:20px}
+.tab{padding:11px 22px;background:transparent;border:0;color:rgba(239,231,214,.75);font-weight:600;font-size:14.5px;transition:.2s}
+.tab+.tab{border-left:1px solid rgba(239,231,214,.3)}
+.tab:hover{color:#fff}
+.tab[aria-selected=true]{background:var(--metal);color:#fff}
+.lab{display:grid;grid-template-columns:1.55fr 1fr;gap:30px;align-items:start}
+.simcanvas{position:relative;aspect-ratio:16/10.6;border-radius:8px;overflow:hidden;background:#06261e;box-shadow:0 0 0 1px rgba(239,231,214,.18),0 24px 50px -20px rgba(0,0,0,.6)}
+.readouts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;border:1px solid rgba(239,231,214,.2);border-radius:6px}
+.readouts div{padding:11px 14px}
+.readouts div+div{border-left:1px solid rgba(239,231,214,.2)}
+.readouts small{display:block;font-size:12px;color:rgba(239,231,214,.6)}
+.readouts b{font:600 17px var(--serif);color:#f3c9a0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:20px 0 14px}
+.control label{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px;color:rgba(239,231,214,.85)}
+.control output{font-family:var(--mono);color:#f3c9a0}
+input[type=range]{width:100%;accent-color:var(--copper-l);height:22px;margin:0}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.switch{display:inline-flex;align-items:center;gap:9px;font-size:13.5px;cursor:pointer;color:rgba(239,231,214,.85);user-select:none}
+.switch input{width:17px;height:17px;accent-color:var(--copper-l)}
+.result{margin-top:16px;padding:15px 18px;border-left:3px solid var(--copper-l);background:rgba(0,0,0,.22);font-size:14px;color:rgba(239,231,214,.85);border-radius:0 5px 5px 0;min-height:68px}
+.result b{color:#f3c9a0}
+.side h3{font-size:24px;margin-bottom:6px}
+.side>p{font-size:14px;color:rgba(239,231,214,.7);margin-bottom:20px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:13px;padding:13px 12px;border-radius:6px;border:1px solid transparent;opacity:.55;transition:.35s}
+.steps li.on{opacity:1;background:rgba(0,0,0,.25);border-color:rgba(217,139,83,.55)}
+.steps li.done{opacity:.85}
+.steps .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:600 14px var(--serif);border:1px solid rgba(239,231,214,.45)}
+.steps li.on .n{background:var(--metal);border-color:transparent;color:#fff}
+.steps b{display:block;font-size:14.5px}
+.steps span{font-size:13px;color:rgba(239,231,214,.7)}
+.callout{margin-top:16px;font-size:13px;color:rgba(239,231,214,.75);padding-left:14px;border-left:2px solid var(--copper-l)}
+
+/* plasma legend (explains callouts A-D) */
+#plLegend{margin-top:14px;padding:16px 18px;border:1px solid rgba(239,231,214,.2);border-radius:6px;background:rgba(0,0,0,.2)}
+#plLegend p{font-size:13px;color:rgba(239,231,214,.7);margin-bottom:12px}
+#plLegend ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+#plLegend li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:13.5px;color:rgba(239,231,214,.85);line-height:1.4}
+#plLegend li i{width:24px;height:24px;border-radius:50%;background:var(--metal);color:#fff;display:grid;place-items:center;font:600 13px var(--serif);font-style:normal}
+#plLegend li b{display:block;color:#f3c9a0}
+
+/* challenge */
+.chal{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:start}
+.chal h3{font-size:clamp(24px,2.6vw,32px);line-height:1.2;margin:8px 0 12px}
+.chal .count{font-size:13px;color:var(--muted)}
+.choices{display:grid;gap:10px}
+.choice{display:grid;grid-template-columns:auto 1fr;gap:14px;text-align:left;padding:16px 18px;background:var(--paper);border:1px solid var(--line);border-radius:6px;transition:.2s}
+.choice:hover{border-color:var(--emerald);transform:translateX(4px)}
+.choice .k{font:600 15px var(--serif);color:var(--copper)}
+.choice b{display:block;font-size:15.5px}.choice span.d{font-size:13px;color:var(--muted)}
+.choice.ok{border-color:var(--emerald-m);background:#e3efe6}
+.choice.no{border-color:#a8412a;background:#f6e3da}
+.feedback{margin-top:16px;padding:15px 18px;border-radius:6px;background:var(--paper);border:1px solid var(--line);font-size:14.5px;color:var(--graphite-2);min-height:62px}
+.feedback.good{border-color:var(--emerald-m);color:var(--emerald)}.feedback.bad{border-color:#a8412a;color:#7d2d1a}
+
+/* materials */
+.mat{display:grid;grid-template-columns:minmax(260px,.9fr) 1.2fr;gap:56px;align-items:center}
+.particle-svg{width:100%;max-width:380px;margin:auto;display:block}
+.particle-svg .part{transition:opacity .3s}
+.particle-svg[data-focus]:not([data-focus=""]) .part{opacity:.22}
+svg.particle-svg[data-focus=resin] .part.resin,svg.particle-svg[data-focus=pigment] .part.pigment,svg.particle-svg[data-focus=filler] .part.filler,svg.particle-svg[data-focus=additive] .part.additive{opacity:1;filter:brightness(1.12) drop-shadow(0 0 5px rgba(180,96,43,.55))}
+.clist{list-style:none;margin:0 0 34px;padding:0;border-top:1px solid var(--line)}
+.clist button{display:grid;grid-template-columns:28px 1fr;gap:14px;width:100%;text-align:left;padding:15px 8px;background:transparent;border:0;border-bottom:1px solid var(--line);transition:.2s}
+.clist button:hover,.clist button.on{background:rgba(14,75,59,.07);padding-left:16px}
+.clist i{width:16px;height:16px;border-radius:50%;margin-top:5px}
+.clist b{display:block;font:600 18px var(--serif)}.clist span{font-size:14px;color:var(--muted)}
+.adv{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:2px solid var(--graphite)}
+.adv div{padding:18px 18px 0 0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.adv div+div{padding-left:18px;border-left:1px solid var(--line)}
+.adv b{display:block;font:600 17px/1.25 var(--serif);color:var(--emerald);margin-bottom:5px}
+
+/* applications */
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:0 60px}
+.app{display:grid;grid-template-columns:46px 1fr;gap:18px;padding:20px 0;border-top:1px solid rgba(239,231,214,.2);transition:.25s}
+.app:hover{padding-left:10px;background:linear-gradient(90deg,rgba(217,139,83,.12),transparent)}
+.app svg{width:42px;height:42px;stroke:var(--copper-l);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.app b{display:block;font:600 19px var(--serif);margin-bottom:2px}.app span{font-size:14px;color:rgba(239,231,214,.72)}
+
+/* learn */
+.learn{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
+.learn h3{font-size:25px;margin-bottom:6px}.learn .sub{font-size:14px;color:var(--muted);margin-bottom:18px}
+.fc{perspective:1200px;height:270px}
+.fc-in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d;cursor:pointer;border-radius:8px}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:28px;border-radius:8px;display:flex;flex-direction:column;justify-content:space-between}
+.face small{font-size:12.5px;opacity:.75}
+.face .t{font:600 24px/1.25 var(--serif)}
+.face.f{background:linear-gradient(145deg,var(--emerald),var(--emerald-d));color:#efe7d6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.face.b{transform:rotateY(180deg);background:linear-gradient(145deg,#c9703a,#8a3a12);color:#fff}
+.face.b .t{font:500 18px/1.5 var(--sans)}
+.fc-actions{display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap}
+.quiz{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:26px}
+.qtop{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.prog{height:4px;background:var(--line);margin:10px 0 22px;border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--metal);transition:width .4s}
+.quiz h4{font:600 21px/1.3 var(--serif);margin:0 0 16px}
+.answers{display:grid;gap:9px}
+.answer{text-align:left;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:5px;font-size:14.5px;transition:.15s}
+.answer:hover:not([disabled]){border-color:var(--emerald);background:#f0f6f1}
+.answer.correct{border-color:var(--emerald-m);background:#dcebe1}
+.answer.wrong{border-color:#a8412a;background:#f6e3da}
+.qfb{min-height:46px;margin:12px 0 4px;font-size:13.5px;color:var(--graphite-2)}
+.score{text-align:center;padding:10px 0}
+.score .big{font:600 56px/1 var(--serif);color:var(--emerald)}
+.score p{margin:10px 0 18px;color:var(--graphite-2)}
+
+footer{background:#0a2a22;color:rgba(239,231,214,.7);padding:34px 0;font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer b{color:#efe7d6;font-family:var(--serif);font-size:16px}
+
+@media(max-width:1040px){.badge{display:none}.hero .grid{grid-template-columns:1fr;gap:36px}.hero h1{max-width:20ch}.lab{grid-template-columns:1fr}.head{grid-template-columns:1fr;gap:14px}}
+@media(max-width:860px){
+  .menu-btn{display:block}
+  nav.main{position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--ivory);border-bottom:1px solid var(--line);padding:8px 20px 16px;display:none}
+  nav.main.open{display:flex}nav.main a{padding:13px 8px;font-size:16px}
+  .routes{grid-template-columns:1fr;gap:34px}.routes .vr{display:none}
+  .chal,.mat,.learn{grid-template-columns:1fr;gap:34px}
+  .facts,.adv{grid-template-columns:1fr 1fr}.facts div:nth-child(3){padding-left:0;border-left:0}.adv div:nth-child(3){padding-left:0;border-left:0}
+  .facts div:nth-child(n+3){border-top:1px solid var(--line)}.adv div:nth-child(n+3){border-top:1px solid var(--line);margin-top:18px}
+  .apps{grid-template-columns:1fr}
+  .sec{padding:60px 0}
+}
+@media(max-width:560px){
+  .wrap{padding:0 18px}.hero{padding:34px 0 44px}.controls{grid-template-columns:1fr}
+  .stage-canvas{aspect-ratio:4/3.5}.simcanvas{aspect-ratio:4/3.6}
+  .phase span{font-size:11.5px;padding:10px 4px}.readouts b{font-size:15px}.readouts div{padding:9px 10px}
+  .tab{padding:10px 14px;font-size:13.5px}.facts-mini div{padding:0 9px;font-size:12px}.quiz{padding:20px}.fc{height:300px}
+  #plLegend ul{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important;animation-duration:.01ms!important}.js .rv{opacity:1;transform:none}}
+.sieve-fall{animation:fall 1.8s linear infinite}
+.sieve-fall:nth-child(2n){animation-delay:-.6s}.sieve-fall:nth-child(3n){animation-delay:-1.2s}
+@keyframes fall{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(34px);opacity:0}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#top" aria-label="Powder Coating Lab home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b6b55"/><stop offset="1" stop-color="#082f25"/></linearGradient><linearGradient id="lc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3a273"/><stop offset="1" stop-color="#9a4217"/></linearGradient></defs><path d="M20 2l15.6 9v18L20 38 4.4 29V11z" fill="url(#lg)"/><path d="M4.4 29L20 38l15.6-9" fill="none" stroke="url(#lc)" stroke-width="2.2"/><circle cx="14" cy="15" r="2.2" fill="url(#lc)"/><circle cx="21" cy="12" r="1.7" fill="#efe7d6"/><circle cx="26" cy="17" r="2.4" fill="url(#lc)"/><circle cx="17" cy="22" r="1.6" fill="#efe7d6"/><circle cx="24" cy="25" r="2" fill="url(#lc)"/></svg>
+    <span><b>Powder Coating Lab</b><small>Surface engineering &amp; industrial chemistry</small></span>
+  </a>
+  <nav class="main" id="nav" aria-label="Sections"><a href="#process">Process</a><a href="#simulation">Simulation</a><a href="#challenge">Challenge</a><a href="#materials">Materials</a><a href="#applications">Applications</a><a href="#assess">Assessment</a></nav>
+  <span class="badge">Organic coatings · Materials science</span>
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav"><span></span></button>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap grid">
+  <div>
+    <h1>Dry powder, charged and fused into a finished surface.</h1>
+    <p class="lede">Follow a thermoset coating powder from gun to workpiece: it is charged, drawn to grounded metal, built up layer by layer and baked into a continuous film. Then compare it with plasma spraying.</p>
+    <div class="actions"><a class="btn pri" href="#simulation">Open the simulation</a><a class="btn" href="#process">Read the process</a></div>
+    <div class="facts-mini"><div><b>40–90 μm</b>Powder particle size before spraying</div><div><b>No solvent</b>Dry coating, not liquid paint</div><div><b>2 routes</b>Electrostatic and plasma</div></div>
+  </div>
+  <figure class="stage" aria-label="Animated electrostatic powder coating: gun, charged powder, building layer, bake">
+    <div class="stage-canvas"><canvas id="heroCanvas" role="img" aria-label="A spray gun aims at a grounded metal panel while charged powder travels along curved paths and builds a coating, which is then baked."></canvas></div>
+    <figcaption class="phase" id="phase"><span data-p="spray">Charge &amp; spray</span><span data-p="bake">Bake</span><span data-p="done">Cured film</span></figcaption>
+  </figure>
+</div></section>
+<div class="rule"></div>
+
+<section class="sec paper" id="process"><div class="wrap">
+  <div class="head rv"><h2>Two ways to put powder on metal</h2><p>Powder coating is a dry technique based on a thermoplastic or thermosetting resin with pigments, fillers and additives. It replaces solvent-based liquid paint and gives strong adhesion, hardness and chemical resistance.</p></div>
+  <figure class="prep rv">
+    <svg viewBox="0 0 720 184" role="img" aria-label="Powder preparation: crushing, milling and sieving the constituents to about 40 to 90 micrometres">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9a4217"/></marker></defs>
+      <g stroke="#23272a" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M46 16h92l-22 54H68z" fill="#d9d2c0"/><path d="M80 70l12-16 14 16z" fill="#b4602b" stroke="none"/><path d="M62 28l18 14M122 28l-14 14" stroke="#9a4217"/>
+        <circle cx="330" cy="62" r="46" fill="#ece3d1"/><circle cx="330" cy="62" r="46" fill="none" stroke="#9a4217" stroke-dasharray="3 5"/>
+        <g fill="#8c9391"><circle cx="312" cy="52" r="9"/><circle cx="343" cy="48" r="8"/><circle cx="330" cy="76" r="10"/><circle cx="308" cy="78" r="6"/><circle cx="352" cy="74" r="6"/></g>
+        <path d="M560 34h120l-18 40h-84z" fill="#d9d2c0"/>
+      </g>
+      <g stroke="#23272a" stroke-width="1" opacity=".7"><path d="M590 74v-10M604 74v-10M618 74v-10M632 74v-10M646 74v-10"/></g>
+      <g fill="#b4602b"><circle cx="580" cy="25" r="4.5"/><circle cx="605" cy="20" r="4"/><circle cx="640" cy="24" r="4.5"/><circle cx="662" cy="19" r="3.6"/></g>
+      <g fill="#0e4b3b"><circle class="sieve-fall" cx="596" cy="82" r="1.6"/><circle class="sieve-fall" cx="614" cy="82" r="1.5"/><circle class="sieve-fall" cx="630" cy="82" r="1.6"/><circle class="sieve-fall" cx="648" cy="82" r="1.5"/><circle class="sieve-fall" cx="606" cy="82" r="1.4"/></g>
+      <path d="M582 124c20 6 58 6 78 0" fill="none" stroke="#0e4b3b" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round"/>
+      <path d="M170 56h100" fill="none" stroke="#9a4217" stroke-width="1.8" marker-end="url(#ar)"/><path d="M394 56h130" fill="none" stroke="#9a4217" stroke-width="1.8" marker-end="url(#ar)"/>
+      <g font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#23272a" text-anchor="middle"><text x="92" y="100">Crush the constituents</text><text x="330" y="126">Mill</text><text x="620" y="158">Sieve: oversize retained</text><text x="620" y="178" fill="#0e4b3b" font-weight="600">about 40–90 μm powder</text></g>
+    </svg>
+    <figcaption>Common first step for the electrostatic route: constituents are crushed and milled to about 40–90 μm, then sieved to remove oversized particles.</figcaption>
+  </figure>
+  <div class="routes rv">
+    <article class="route"><h3>Electrostatic spraying</h3><span class="tag">Charged powder</span><span class="tag">Baked after deposition</span>
+      <p>Dry powder is dispersed in an air stream and given a negative electrostatic charge in a high-voltage or friction spray gun. The charged particles are attracted to the grounded metal workpiece.</p>
+      <ol class="seq"><li><b>Prepare the powder</b>Crush, mill and sieve to about 40–90 μm.</li><li><b>Disperse and charge</b>Powder in an air stream passes through the gun and picks up charge.</li><li><b>Deposit on the metal</b>Electrostatic attraction draws the particles onto the workpiece.</li><li><b>Bake and cure</b>The powder melts into a uniform coating; thermosetting systems also cross-link.</li></ol></article>
+    <div class="vr"></div>
+    <article class="route pl"><h3>Plasma spraying</h3><span class="tag">Electric-arc plasma</span><span class="tag">Dense coating</span>
+      <p>Fine coating powder is introduced into a high-temperature plasma stream produced by an electric arc, and the stream is directed at the workpiece.</p>
+      <ol class="seq"><li><b>Prepare fine powder</b>A fine mixture of the coating constituents is supplied.</li><li><b>Generate the plasma</b>An electric arc produces the high-temperature plasma stream.</li><li><b>Direct onto the workpiece</b>The stream carries the coating material to the surface.</li><li><b>Form the coating</b>The notes describe a dense, less-porous, strongly adhered coating.</li></ol></article>
+  </div>
+  <dl class="facts rv">
+    <div><dt>40–90 μm</dt><dd>Powder particle size before electrostatic spraying</dd></div>
+    <div><dt>75–250 μm</dt><dd>Typical coating thickness, as given in the source notes</dd></div>
+    <div><dt>1500°C</dt><dd>Plasma temperature, as stated in the source notes</dd></div>
+    <div><dt>250–450 mμ*</dt><dd>Plasma coating thickness, as written in the source notes</dd></div>
+  </dl>
+  <p class="note">*The source notes write this thickness with the unit “mμ”. That unit is ambiguous and is not treated here as confirmed μm; check it against your notes before using it. Values are quoted from the notes for study and are not process specifications. No curing temperature is given in the notes, so none is shown.</p>
+</div></section>
+
+<section class="sec dark" id="simulation"><div class="wrap">
+  <div class="head rv"><h2>Aim, spray and watch the coating build</h2><p>The gun points at the workpiece and every particle leaves the nozzle opening, curves along the spray direction and lands on the metal. The panel moves under the gun like a conveyor. Controls are for learning, not process settings.</p></div>
+  <div class="rv">
+  <div class="tabs" role="tablist" aria-label="Coating method"><button class="tab" role="tab" id="tab-electro" aria-selected="true" data-m="electro">Electrostatic spraying</button><button class="tab" role="tab" id="tab-plasma" aria-selected="false" data-m="plasma">Plasma spraying</button></div>
+  <div class="lab">
+    <div>
+      <div class="simcanvas"><canvas id="simCanvas" role="img" aria-label="Interactive spraying simulation"></canvas></div>
+      <div id="plLegend" hidden>
+        <p>How to read the plasma picture (simplified illustration):</p>
+        <ul>
+          <li><i>A</i><span><b>Torch</b>An electric arc inside the torch produces the high-temperature plasma stream.</span></li>
+          <li><i>B</i><span><b>Plasma plume</b>The hot stream carries the fine coating powder towards the workpiece. Bright streaks are powder particles.</span></li>
+          <li><i>C</i><span><b>Impact zone</b>Particles hit the metal at speed and flatten out where the stream lands.</span></li>
+          <li><i>D</i><span><b>Coating</b>Particles stack up into the dense, less-porous, strongly adhered layer described in the notes.</span></li>
+        </ul>
+      </div>
+      <div class="readouts" aria-live="polite"><div><small>Coating build</small><b id="r-build">0%</b></div><div><small id="r-lab2">Powder transfer</small><b id="r-t">High</b></div><div><small>Stage</small><b id="r-stage">Ready</b></div></div>
+      <div class="controls" id="ctl-e"><div class="control"><label for="charge">Particle charge <output id="charge-o">75%</output></label><input id="charge" type="range" min="0" max="100" value="75"></div><div class="control"><label for="feed">Powder feed <output id="feed-o">60%</output></label><input id="feed" type="range" min="0" max="100" value="60"></div></div>
+      <div class="controls" id="ctl-p" hidden><div class="control"><label for="arc">Arc energy <output id="arc-o">70%</output></label><input id="arc" type="range" min="0" max="100" value="70"></div><div class="control"><label for="pfeed">Powder feed <output id="pfeed-o">55%</output></label><input id="pfeed" type="range" min="0" max="100" value="55"></div></div>
+      <div class="btnrow"><button class="btn pri" id="b-spray">Pause spraying</button><button class="btn" id="b-bake">Bake and cure</button><button class="btn" id="b-clear">Clear panel</button><label class="switch"><input type="checkbox" id="conv" checked> Move workpiece</label></div>
+      <div class="result" id="result" aria-live="polite"></div>
+    </div>
+    <aside class="side"><h3 id="s-title">Electrostatic deposition</h3><p id="s-desc">Follow the stages as the simulation moves through them.</p>
+      <ol class="steps" id="steps"></ol><div class="callout" id="s-note"></div></aside>
+  </div></div>
+</div></section>
+
+<section class="sec sand" id="challenge"><div class="wrap">
+  <div class="head rv"><h2>You are the process engineer</h2><p>Match each requirement to the right route. Wrong choices explain what the clue was pointing to, so you can try again.</p></div>
+  <div class="chal rv">
+    <div><span class="count" id="c-count"></span><h3 id="c-q"></h3><p id="c-sub" style="color:var(--muted)">Which process route matches this requirement?</p>
+      <div class="feedback" id="c-fb">Select a route to receive feedback.</div>
+      <div class="btnrow" style="margin-top:14px"><button class="btn pri" id="c-next" hidden>Next scenario</button><button class="btn" id="c-restart" hidden>Start again</button></div></div>
+    <div class="choices" id="c-choices"></div>
+  </div>
+</div></section>
+
+<section class="sec paper" id="materials"><div class="wrap">
+  <div class="head rv"><h2>What goes into a coating powder</h2><p>Each particle is a small composite. Select a constituent to see where it sits in the particle.</p></div>
+  <div class="mat rv">
+    <svg class="particle-svg" id="pSvg" data-focus="" viewBox="0 0 300 300" role="img" aria-label="Cross-section of a powder particle showing resin, pigment, filler and additives">
+      <defs><radialGradient id="rg" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#e3a273"/><stop offset=".7" stop-color="#b4602b"/><stop offset="1" stop-color="#8a3a12"/></radialGradient></defs>
+      <circle class="part resin" cx="150" cy="150" r="132" fill="url(#rg)" stroke="#6e2c0d" stroke-width="2"/>
+      <g class="part pigment" fill="#1b6b55" stroke="#08362a" stroke-width="1.5"><circle cx="100" cy="110" r="15"/><circle cx="188" cy="92" r="12"/><circle cx="208" cy="168" r="16"/><circle cx="120" cy="196" r="13"/><circle cx="150" cy="140" r="11"/><circle cx="84" cy="160" r="9"/></g>
+      <g class="part filler" fill="#cfd2cd" stroke="#4a5256" stroke-width="1.5" stroke-linejoin="round"><path d="M150 60l20 8-6 18-20-4z"/><path d="M60 200l20-6 10 16-18 10z"/><path d="M190 214l22 2 2 20-22 4z"/><path d="M226 112l16 10-8 16-14-8z"/><path d="M130 236l16 4-4 16-16-6z"/></g>
+      <g class="part additive" fill="#23272a"><circle cx="76" cy="124" r="3.5"/><circle cx="140" cy="100" r="3"/><circle cx="170" cy="190" r="3.5"/><circle cx="104" cy="152" r="3"/><circle cx="232" cy="190" r="3"/><circle cx="196" cy="140" r="3.5"/><circle cx="160" cy="226" r="3"/><circle cx="64" cy="176" r="3"/><circle cx="214" cy="84" r="3"/><circle cx="118" cy="70" r="3"/></g>
+    </svg>
+    <div>
+      <ul class="clist" id="clist">
+        <li><button data-k="resin"><i style="background:#b4602b"></i><div><b>Resin</b><span>A thermoplastic resin, or a thermosetting resin with a hardener, forms the coating matrix.</span></div></button></li>
+        <li><button data-k="pigment"><i style="background:#1b6b55"></i><div><b>Pigment</b><span>Provides colour and contributes to the finished appearance.</span></div></button></li>
+        <li><button data-k="filler"><i style="background:#cfd2cd;border:1px solid #4a5256"></i><div><b>Filler</b><span>Part of the formulation, added to modify the properties of the powder and coating.</span></div></button></li>
+        <li><button data-k="additive"><i style="background:#23272a"></i><div><b>Additives</b><span>Other ingredients in controlled quantities that support performance.</span></div></button></li>
+      </ul>
+      <div class="adv"><div><b>No solvent</b>Unlike conventional solvent-based paint or enamel.</div><div><b>Hardness</b>Higher hardness than paint or enamel, per the notes.</div><div><b>Chemical resistance</b>A key performance benefit in the supplied notes.</div><div><b>Strength and adhesion</b>Greater mechanical strength and strong adhesion to the metal.</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec graph" id="applications"><div class="wrap">
+  <div class="head rv"><h2>From appliances to aerospace</h2><p>Powder coatings protect and finish metal parts wherever hardness, chemical resistance and corrosion protection matter.</p></div>
+  <div class="apps rv">
+    <div class="app"><svg viewBox="0 0 42 42"><rect x="8" y="4" width="26" height="34" rx="2"/><circle cx="21" cy="26" r="7"/><path d="M12 10h6M26 10h4"/></svg><div><b>Domestic appliances</b><span>Household machines and equipment with durable finished metal surfaces.</span></div></div>
+    <div class="app"><svg viewBox="0 0 42 42"><path d="M5 28l4-10c1-2 3-3 5-3h14c2 0 4 1 5 3l4 10v6H5z"/><circle cx="13" cy="34" r="3.5"/><circle cx="29" cy="34" r="3.5"/><path d="M10 22h22"/></svg><div><b>Automotive components</b><span>Metal parts and car accessories that need a hard, resistant finish.</span></div></div>
+    <div class="app"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="3"/><path d="M21 18c-2-8 2-13 6-12-1 6-3 10-6 12zM24 21c8-2 13 2 12 6-6-1-10-3-12-6zM21 24c2 8-2 13-6 12 1-6 3-10 6-12zM18 21c-8 2-13-2-12-6 6 1 10 3 12 6z"/></svg><div><b>Heating and air-conditioning equipment</b><span>Housings and metal components of HVAC equipment.</span></div></div>
+    <div class="app"><svg viewBox="0 0 42 42"><rect x="10" y="10" width="22" height="22" rx="2"/><rect x="16" y="16" width="10" height="10"/><path d="M15 5v5M21 5v5M27 5v5M15 32v5M21 32v5M27 32v5M5 15h5M5 21h5M5 27h5M32 15h5M32 21h5M32 27h5"/></svg><div><b>Computers and electronics</b><span>Metal enclosures and parts of computers and electronic equipment.</span></div></div>
+    <div class="app"><svg viewBox="0 0 42 42"><path d="M21 4c2 0 3 3 3 7v8l14 9v3l-14-4v8l4 3v2l-7-2-7 2v-2l4-3v-8L4 31v-3l14-9v-8c0-4 1-7 3-7z"/></svg><div><b>Transportation and aerospace</b><span>Indoor and outdoor metal uses, including military, transportation and aerospace applications.</span></div></div>
+    <div class="app"><svg viewBox="0 0 42 42"><path d="M6 14h30M6 28h30M12 14v14M30 14v14"/><path d="M4 11h4v20H4zM34 11h4v20h-4z"/></svg><div><b>Corrosion-resistant industrial components</b><span>Metal parts protected against corrosion in indoor and outdoor service.</span></div></div>
+    <div class="app" style="grid-column:1/-1"><svg viewBox="0 0 42 42"><path d="M21 5c7 9 11 14 11 20a11 11 0 0 1-22 0c0-6 4-11 11-20z"/><path d="M15 26c0 3 2 5 5 6"/></svg><div><b>Dry-film lubricants</b><span>Solid lubricants such as graphite, MoS₂ and tungsten disulphide can be applied with suitable binders.</span></div></div>
+  </div>
+</div></section>
+
+<section class="sec" id="assess"><div class="wrap">
+  <div class="head rv"><h2>Flip a card, then test what stuck</h2><p>Revise the key terms with the flashcards, then take the knowledge check. You can retry as often as you like.</p></div>
+  <div class="learn rv">
+    <div><h3>Flashcards</h3><p class="sub">Click the card or press Enter to flip. Arrow keys move between cards.</p>
+      <div class="fc" id="fc"><div class="fc-in" id="fcIn" role="button" tabindex="0" aria-label="Flashcard. Press Enter to flip."><div class="face f"><small id="fc-n"></small><div class="t" id="fc-q"></div><small>Click to reveal the answer</small></div><div class="face b"><small>Answer</small><div class="t" id="fc-a"></div><small>Click to see the question</small></div></div></div>
+      <div class="fc-actions"><button class="btn" id="fc-prev">Previous</button><button class="btn" id="fc-flip">Flip</button><button class="btn" id="fc-next">Next</button></div></div>
+    <div class="quiz" id="quiz"><div class="qtop"><span>Knowledge check</span><span id="q-count"></span></div><div class="prog"><i id="q-prog"></i></div>
+      <div id="q-body"></div></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap"><span><b>Powder Coating Lab</b> · Surface engineering and industrial chemistry</span><span>Built from the supplied course notes. Values are quoted for study, not as process specifications.</span></div></footer>
+
+<script>
+document.documentElement.classList.add('js');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- navigation ---------- */
+const nav=$('#nav'),mb=$('#menuBtn');
+mb.addEventListener('click',()=>{const o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o)});
+$$('#nav a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');mb.setAttribute('aria-expanded','false')}));
+const secIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('#nav a').forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-45% 0px -50% 0px'});
+$$('main section[id]').forEach(s=>secIO.observe(s));
+const rvIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvIO.unobserve(e.target)}}),{threshold:.08});
+$$('.rv').forEach(e=>rvIO.observe(e));
+
+/* ---------- spray scene (canvas) ---------- */
+const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const tri=p=>{p=((p%1)+1)%1;return p<.25?4*p:p<.75?2-4*p:4*p-4};
+const POW=['#d9a36a','#e6d2ae','#c97a3f','#efe3c8','#3aa07f','#e0b184'];
+
+class Scene{
+  constructor(cv,mode,opts={}){
+    this.cv=cv;this.ctx=cv.getContext('2d');this.mode=mode;this.opts=opts;
+    this.N=160;this.h=new Float32Array(this.N);this.raw=new Float32Array(this.N);
+    this.noise=Float32Array.from({length:this.N},()=>Math.random());
+    this.parts=[];this.fx=[];this.t=0;this.acc=0;this.flow=0;this.state='idle';this.spraying=false;
+    this.conveyor=true;this.ph=0;this.off=0;this.bakeT=0;this.cured=false;this.heat=0;this.cureE=0;this.mean=0;
+    this.p={charge:.75,feed:.6,arc:.7};this.phaseT=0;this.visible=false;this.frozen=false;this.W=0;this.H=0;
+    this.onState=opts.onState||null;
+    this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(cv.parentElement);this.resize();
+  }
+  resize(){
+    const r=this.cv.parentElement.getBoundingClientRect();if(!r.width||!r.height)return;
+    const d=Math.min(window.devicePixelRatio||1,2);this.W=r.width;this.H=r.height;
+    this.cv.width=Math.round(r.width*d);this.cv.height=Math.round(r.height*d);
+    this.ctx.setTransform(d,0,0,d,0,0);this.layout();this.draw();
+  }
+  layout(){
+    const W=this.W,H=this.H,pl=this.mode==='plasma';
+    this.gs=clamp(Math.min(W/720,H/450)*1.05,.5,1.1);
+    this.ang=(pl?70:62)*Math.PI/180;this.dir={x:Math.cos(this.ang),y:Math.sin(this.ang)};this.perp={x:-this.dir.y,y:this.dir.x};
+    /* plasma plume is now ~10 deg wide (was 5.5) so it reads as a flame, not a thin streak */
+    this.alpha=(pl?10:14)*Math.PI/180;
+    this.py=H*.74;this.th=Math.max(14,H*.07);this.cx=W*.5;this.tx=this.cx;
+    this.L=H*.40;this.N0={x:this.tx-this.dir.x*this.L,y:this.py-this.dir.y*this.L};
+    this.fp=this.L*Math.tan(this.alpha)/this.dir.y;
+    this.Lp=Math.min(W*.56,W/2+this.fp-10);this.A=Math.max(0,this.Lp/2-this.fp);
+    this.Ht=H*(pl?.05:.036);this.ex=(pl?6.5:4.5)*this.gs;
+  }
+  setMode(m){this.mode=m;this.clear();this.layout();this.draw()}
+  setState(s){this.state=s;this.phaseT=0;if(this.onState)this.onState(s,this)}
+  start(){if(this.cured||this.state==='done'&&this.mode==='electro')this.clear();this.spraying=true;this.setState('spray')}
+  pause(){this.spraying=false;if(this.state==='spray')this.setState('idle')}
+  clear(){this.h.fill(0);this.parts.length=0;this.fx.length=0;this.cured=false;this.bakeT=0;this.cureE=0;this.heat=0;this.mean=0;this.spraying=false;this.acc=0;this.setState('idle')}
+  bake(){if(this.mode!=='electro'||this.mean<.03||this.state==='bake'||this.cured)return false;this.spraying=false;this.raw.set(this.h);this.bakeT=0;this.setState('bake');return true}
+  freeze(){this.h.fill(.85);for(let i=0;i<this.N;i++)this.h[i]=.85+Math.sin(i*.2)*.01;this.cured=true;this.cureE=1;this.mean=.85;this.state='done';this.frozen=true;if(this.onState)this.onState('done',this);this.draw()}
+  hAt(x){const u=(x-(this.cx+this.off-this.Lp/2))/this.Lp;return this.h[clamp(Math.floor(u*this.N),0,this.N-1)]}
+  spawn(){
+    const pl=this.mode==='plasma',gs=this.gs,d=this.dir,pp=this.perp;
+    const s=rnd(-1,1)*this.ex*.9,P0={x:this.N0.x+pp.x*s+d.x,y:this.N0.y+pp.y*s+d.y};
+    const del=this.alpha*((Math.random()+Math.random()+Math.random())/1.5-1),th=this.ang+del,cx=Math.cos(th),sy=Math.sin(th);
+    let dist=(this.py-P0.y)/sy,x=P0.x+cx*dist;
+    const ys=this.py-this.hAt(x)*this.Ht;dist=(ys-P0.y)/sy;x=P0.x+cx*dist;
+    const bend=pl?0:.03+(1-this.p.charge)*.05;
+    const P1={x:P0.x+cx*dist*.5,y:P0.y+sy*dist*.5+dist*bend};
+    const speed=(pl?900:240+this.p.charge*110)*gs*(.85+Math.random()*.3);
+    this.parts.push({P0,P1,P2:{x,y:ys},u:0,dur:dist/speed,r:(pl?1.1+Math.random()*1.3:1.3+Math.random()*1.5)*Math.max(.8,gs),col:POW[Math.floor(Math.random()*POW.length)]});
+  }
+  bez(p,u){const a=(1-u)*(1-u),b=2*(1-u)*u,c=u*u;return[a*p.P0.x+b*p.P1.x+c*p.P2.x,a*p.P0.y+b*p.P1.y+c*p.P2.y]}
+  deposit(b){
+    const pl=this.mode==='plasma',k=pl?4:3,a=this.N/900;let n=0;
+    for(let j=-k;j<=k;j++)n+=1-Math.abs(j)/(k+1);
+    for(let j=-k;j<=k;j++){const i=b+j;if(i<0||i>=this.N)continue;this.h[i]+=a*((1-Math.abs(j)/(k+1))/n)*Math.max(0,1-this.h[i]/1.4)}
+  }
+  land(p){
+    const pl=this.mode==='plasma',x=p.P2.x,u=(x-(this.cx+this.off-this.Lp/2))/this.Lp,b=clamp(Math.floor(u*this.N),0,this.N-1);
+    const eff=pl?.25+.75*this.p.arc:.15+.85*this.p.charge;
+    if(this.fx.length>260)return;
+    if(Math.random()<eff){this.deposit(b);this.fx.push({k:pl?'splat':'dust',x,y:p.P2.y,t:0,r:p.r})}
+    else this.fx.push({k:'bounce',x,y:p.P2.y,t:0,r:p.r,vx:rnd(-40,40)*this.gs,vy:-rnd(60,120)*this.gs});
+  }
+  update(dt){
+    dt=Math.min(dt,.05);this.t+=dt;const pl=this.mode==='plasma';
+    this.flow=lerp(this.flow,this.spraying?1:0,Math.min(1,dt*7));
+    if(this.state==='spray'&&this.conveyor)this.ph=(this.ph+dt/(pl?10:14))%1;
+    const target=this.conveyor?this.A*tri(this.ph):0;this.off=lerp(this.off,target,Math.min(1,dt*(this.conveyor?6:3)));
+    if(this.spraying&&this.flow>.02){
+      const rate=pl?60+this.p.feed*260:80+this.p.feed*300;this.acc+=rate*dt*this.flow;
+      while(this.acc>=1){this.acc--;if(this.parts.length<650)this.spawn()}
+    }
+    for(let i=this.parts.length-1;i>=0;i--){const p=this.parts[i];p.u+=dt/p.dur;if(p.u>=1){this.land(p);this.parts[i]=this.parts[this.parts.length-1];this.parts.pop()}}
+    for(let i=this.fx.length-1;i>=0;i--){const f=this.fx[i];f.t+=dt;if(f.k==='bounce'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=420*this.gs*dt}
+      if(f.t>(f.k==='splat'?.22:f.k==='dust'?.3:.45)){this.fx[i]=this.fx[this.fx.length-1];this.fx.pop()}}
+    if(this.state==='bake'){
+      this.bakeT+=dt/2.8;const e=ease(Math.min(1,this.bakeT));let m=0;for(let i=0;i<this.N;i++)m+=this.raw[i];m/=this.N;
+      for(let i=0;i<this.N;i++)this.h[i]=this.raw[i]*(1-e)+m*e;this.cureE=e;
+      this.heat=clamp(this.bakeT/.15,0,1)*clamp((1-this.bakeT)/.15,0,1);
+      if(this.bakeT>=1){this.cured=true;this.heat=0;this.setState('done')}
+    }else this.heat=lerp(this.heat,0,Math.min(1,dt*4));
+    let m=0;for(let i=0;i<this.N;i++)m+=this.h[i];this.mean=m/this.N;
+    if(this.opts.auto)this.autoStep(dt);
+  }
+  autoStep(dt){
+    this.phaseT+=dt;
+    if(this.state==='idle'&&this.mean<.02&&this.phaseT>.7)this.start();
+    else if(this.state==='spray'&&(this.mean>=.85||this.phaseT>13)){this.spraying=false;if(this.mode==='electro')this.bake();else this.setState('done')}
+    else if(this.state==='done'&&this.phaseT>3){this.setState('clear')}
+    else if(this.state==='clear'){let mx=0;for(let i=0;i<this.N;i++){this.h[i]*=Math.max(0,1-dt*3.2);mx=Math.max(mx,this.h[i])}this.cureE*=Math.max(0,1-dt*3.2);if(mx<.01||this.phaseT>1.6)this.clear()}
+  }
+  /* ----- drawing ----- */
+  rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+  draw(){
+    const c=this.ctx,W=this.W,H=this.H,gs=this.gs,pl=this.mode==='plasma';if(!W)return;
+    c.clearRect(0,0,W,H);
+    let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c2a22');g.addColorStop(.6,'#10352b');g.addColorStop(1,'#0a1f19');c.fillStyle=g;c.fillRect(0,0,W,H);
+    g=c.createRadialGradient(this.tx,this.py,0,this.tx,this.py,W*.5);g.addColorStop(0,'rgba(180,96,43,.2)');g.addColorStop(1,'rgba(180,96,43,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle='rgba(239,231,214,.05)';for(let x=18;x<W;x+=28)for(let y=18;y<H;y+=28)c.fillRect(x,y,1.5,1.5);
+    if(!pl)this.drawHeater(c);
+    if(!pl)this.drawField(c);
+    this.drawWork(c);this.drawCoating(c);
+    this.drawBeam(c);this.drawParticles(c);this.drawGun(c);this.drawFx(c);this.drawLabels(c);
+  }
+  drawHeater(c){
+    const W=this.W,H=this.H,gs=this.gs,hy=H*.045,x0=W*.22,x1=W*.78,ht=this.heat;
+    c.fillStyle='#252a2c';c.fillRect(x0,hy-9*gs,x1-x0,7*gs);
+    c.lineCap='round';c.lineWidth=Math.max(3,5*gs);c.strokeStyle=`rgb(${90+ht*165|0},${74+ht*55|0},${62-ht*10|0})`;
+    c.shadowColor='rgba(255,150,70,.9)';c.shadowBlur=ht*14;
+    for(let i=0;i<4;i++){const w=(x1-x0)/4;c.beginPath();c.moveTo(x0+i*w+8,hy+3*gs);c.lineTo(x0+(i+1)*w-8,hy+3*gs);c.stroke()}
+    c.shadowBlur=0;
+    if(ht>.01){c.lineWidth=1.4;c.strokeStyle=`rgba(255,160,90,${.28*ht})`;
+      for(let k=0;k<9;k++){const x=x0+(k+.5)*(x1-x0)/9;c.beginPath();for(let y=hy+12*gs;y<this.py-4;y+=4){const xx=x+Math.sin(y*.09-this.t*6+k)*4*gs;y===hy+12*gs?c.moveTo(xx,y):c.lineTo(xx,y)}c.stroke()}}
+  }
+  drawField(c){
+    const fl=this.flow;if(fl<.02)return;const d=this.dir,pp=this.perp;
+    c.save();c.setLineDash([4,7]);c.lineDashOffset=-this.t*34;c.lineWidth=1.2;c.strokeStyle=`rgba(217,139,83,${.26*fl*(.4+.6*this.p.charge)})`;
+    for(const k of[-1.25,0,1.25]){const sx=this.N0.x+d.x*10,sy=this.N0.y+d.y*10,ex=this.tx+k*this.fp,ey=this.py-3;
+      c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo((sx+ex)/2+pp.x*k*this.fp*.6,(sy+ey)/2+pp.y*k*this.fp*.6,ex,ey);c.stroke()}
+    c.restore();
+  }
+  drawWork(c){
+    const gs=this.gs,left=this.cx+this.off-this.Lp/2,py=this.py,th=this.th,railY=py+th+18*gs;
+    c.fillStyle='#252a2c';c.fillRect(0,railY,this.W,9*gs);c.fillStyle='rgba(239,231,214,.16)';c.fillRect(0,railY,this.W,1.4);
+    for(const f of[.16,.84]){const px=left+this.Lp*f;c.fillStyle='#3b4246';c.fillRect(px-5*gs,py+th,10*gs,railY-py-th);c.fillStyle='#b4602b';c.fillRect(px-8*gs,railY-4*gs,16*gs,4*gs)}
+    if(this.mode==='electro'){const gx=this.cx,gy=railY+9*gs;c.strokeStyle='#d98b53';c.lineWidth=1.5;c.beginPath();c.moveTo(gx,gy);c.lineTo(gx,gy+9*gs);c.moveTo(gx-12*gs,gy+9*gs);c.lineTo(gx+12*gs,gy+9*gs);c.moveTo(gx-8*gs,gy+13*gs);c.lineTo(gx+8*gs,gy+13*gs);c.moveTo(gx-4*gs,gy+17*gs);c.lineTo(gx+4*gs,gy+17*gs);c.stroke()}
+    c.save();this.rr(c,left,py,this.Lp,th,3*gs);
+    const g=c.createLinearGradient(0,py,0,py+th);g.addColorStop(0,'#f1ecdf');g.addColorStop(.2,'#cfcac0');g.addColorStop(.58,'#8c9391');g.addColorStop(1,'#4e5558');c.fillStyle=g;c.fill();
+    if(this.heat>.01){c.fillStyle=`rgba(224,120,50,${.5*this.heat})`;c.fill()}
+    c.clip();c.strokeStyle='rgba(255,255,255,.13)';c.lineWidth=1;for(let i=1;i<5;i++){c.beginPath();c.moveTo(left,py+th*i/5);c.lineTo(left+this.Lp,py+th*i/5);c.stroke()}
+    c.restore();
+  }
+  drawCoating(c){
+    if(this.mean<.004)return;const N=this.N,left=this.cx+this.off-this.Lp/2,dx=this.Lp/(N-1),py=this.py,Ht=this.Ht,pl=this.mode==='plasma',e=this.cureE;
+    const ys=i=>py-this.h[i]*Ht-(this.noise[i]-.5)*Ht*(pl?.07:.16*(1-e))*Math.min(1,this.h[i]*5);
+    c.beginPath();c.moveTo(left,py);for(let i=0;i<N;i++)c.lineTo(left+i*dx,ys(i));c.lineTo(left+this.Lp,py);c.closePath();
+    let g=c.createLinearGradient(0,py-Ht*1.3,0,py);
+    if(pl){g.addColorStop(0,'#e8a977');g.addColorStop(1,'#8a4a24')}else{g.addColorStop(0,'#eedcb9');g.addColorStop(1,'#c8a070')}
+    c.fillStyle=g;c.fill();
+    if(!pl&&e>0){g=c.createLinearGradient(0,py-Ht*1.3,0,py);g.addColorStop(0,'#3aa07f');g.addColorStop(1,'#0e4b3b');c.save();c.globalAlpha=e;c.fillStyle=g;c.fill();c.restore()}
+    if(pl){c.save();c.clip();c.strokeStyle='rgba(60,25,8,.22)';c.lineWidth=1;for(const k of[.35,.7]){c.beginPath();let on=false;for(let i=0;i<N;i++){const y=py-this.h[i]*Ht*k;on?c.lineTo(left+i*dx,y):c.moveTo(left+i*dx,y);on=true}c.stroke()}c.restore()}
+    c.lineWidth=1.3;c.strokeStyle=`rgba(255,255,255,${.28+.45*e})`;c.beginPath();let on=false;
+    for(let i=0;i<N;i++){if(this.h[i]>.03){const x=left+i*dx,y=ys(i);on?c.lineTo(x,y):c.moveTo(x,y);on=true}else on=false}c.stroke();
+  }
+  wedge(c,a,ex,Lc,stops){
+    const o=this.N0,d=this.dir,pp=this.perp,e1={x:Math.cos(this.ang-a),y:Math.sin(this.ang-a)},e2={x:Math.cos(this.ang+a),y:Math.sin(this.ang+a)},lim=Lc/Math.cos(a);
+    const A1={x:o.x-pp.x*ex,y:o.y-pp.y*ex},A2={x:o.x+pp.x*ex,y:o.y+pp.y*ex};
+    const g=c.createLinearGradient(o.x,o.y,o.x+d.x*Lc,o.y+d.y*Lc);stops.forEach(s=>g.addColorStop(s[0],s[1]));
+    c.fillStyle=g;c.beginPath();c.moveTo(A1.x,A1.y);c.lineTo(A1.x+e1.x*lim,A1.y+e1.y*lim);c.lineTo(A2.x+e2.x*lim,A2.y+e2.y*lim);c.lineTo(A2.x,A2.y);c.closePath();c.fill();
+  }
+  drawBeam(c){
+    const fl=this.flow;if(fl<.01)return;const pl=this.mode==='plasma',surf=this.py-this.hAt(this.tx)*this.Ht,Lc=(surf-this.N0.y)/this.dir.y;
+    if(!pl){this.wedge(c,this.alpha,this.ex*.9,Lc,[[0,`rgba(232,201,160,${.30*fl})`],[1,`rgba(232,201,160,${.06*fl})`]]);return}
+    const ar=this.p.arc,fk=1+.07*Math.sin(this.t*43)+.04*Math.sin(this.t*71);
+    c.save();c.globalCompositeOperation='lighter';
+    this.wedge(c,this.alpha*1.35*fk,this.ex*1.0,Lc,[[0,`rgba(180,96,43,${.5*fl*(.35+.65*ar)})`],[1,`rgba(154,66,23,${.18*fl*(.35+.65*ar)})`]]);
+    this.wedge(c,this.alpha*.85*fk,this.ex*.7,Lc,[[0,`rgba(255,160,80,${.6*fl*(.4+.6*ar)})`],[1,`rgba(255,140,60,${.2*fl*(.4+.6*ar)})`]]);
+    this.wedge(c,this.alpha*.38*fk,this.ex*.35,Lc*.92,[[0,`rgba(255,246,225,${.95*fl*(.4+.6*ar)})`],[1,`rgba(255,200,140,0)`]]);
+    const g=c.createRadialGradient(this.tx,surf,0,this.tx,surf,46*this.gs);g.addColorStop(0,`rgba(255,200,130,${.55*fl*ar})`);g.addColorStop(1,'rgba(255,150,70,0)');c.fillStyle=g;c.fillRect(this.tx-60*this.gs,surf-60*this.gs,120*this.gs,120*this.gs);
+    /* NEW: sparks streaming down the plume so it reads as a spray */
+    const d=this.dir,pp=this.perp,gs=this.gs;c.lineCap='round';
+    for(let i=0;i<26;i++){
+      const ph=(this.t*1.7+i*.137)%1,lat=((i*.618)%1)*2-1,dist=Lc*ph,hw=dist*Math.tan(this.alpha*1.1)*lat;
+      const x=this.N0.x+d.x*dist+pp.x*hw,y=this.N0.y+d.y*dist+pp.y*hw;
+      c.strokeStyle=`rgba(255,${190+i*2},140,${(1-ph)*.75*fl})`;c.lineWidth=1.5*gs;
+      c.beginPath();c.moveTo(x,y);c.lineTo(x+d.x*11*gs,y+d.y*11*gs);c.stroke();
+    }
+    c.restore();
+  }
+  drawParticles(c){
+    const pl=this.mode==='plasma';
+    if(pl){c.save();c.globalCompositeOperation='lighter';const m=this.p.arc;
+      for(const p of this.parts){const[x,y]=this.bez(p,p.u),[x0,y0]=this.bez(p,Math.max(0,p.u-.1));
+        c.strokeStyle=`rgba(255,${150+m*70|0},90,.45)`;c.lineWidth=p.r;c.beginPath();c.moveTo(x0,y0);c.lineTo(x,y);c.stroke();
+        c.fillStyle=`rgb(255,${200+m*45|0},${150+m*90|0})`;c.beginPath();c.arc(x,y,p.r,0,TAU);c.fill()}
+      c.restore();return}
+    for(const p of this.parts){const[x,y]=this.bez(p,p.u);c.fillStyle=p.col;c.beginPath();c.arc(x,y,p.r*(.65+.35*Math.min(1,p.u*8)),0,TAU);c.fill()}
+  }
+  drawFx(c){
+    const pl=this.mode==='plasma';
+    for(const f of this.fx){
+      if(f.k==='splat'){const a=1-f.t/.22;c.fillStyle=`rgba(255,220,160,${.8*a})`;c.beginPath();c.ellipse(f.x,f.y,f.r*(2+f.t*14),f.r*(.8+f.t*3),0,0,TAU);c.fill()}
+      else if(f.k==='dust'){const a=1-f.t/.3;c.strokeStyle=`rgba(239,227,200,${.5*a})`;c.lineWidth=1;c.beginPath();c.arc(f.x,f.y,f.r+f.t*16,Math.PI,TAU);c.stroke()}
+      else{const a=1-f.t/.45;c.fillStyle=pl?`rgba(255,200,140,${a})`:`rgba(230,210,174,${.8*a})`;c.beginPath();c.arc(f.x,f.y,f.r*.8,0,TAU);c.fill()}
+    }
+  }
+  drawGun(c){
+    const gs=this.gs,pl=this.mode==='plasma',fl=this.flow;
+    c.save();c.translate(this.N0.x,this.N0.y);c.rotate(this.ang);c.scale(gs,gs);c.lineCap='round';
+    c.strokeStyle='#161a1c';c.lineWidth=8;c.beginPath();c.moveTo(-150,2);c.bezierCurveTo(-200,6,-215,-30,-290,-36);c.stroke();
+    c.strokeStyle='#4d565a';c.lineWidth=1.6;c.beginPath();c.moveTo(-150,0);c.bezierCurveTo(-200,4,-215,-32,-290,-38);c.stroke();
+    if(pl){c.strokeStyle='#9a4217';c.lineWidth=6;c.beginPath();c.moveTo(-140,-12);c.bezierCurveTo(-190,-20,-215,-60,-290,-70);c.stroke()}
+    let g=c.createLinearGradient(-130,0,-100,0);g.addColorStop(0,'#2b3033');g.addColorStop(.5,'#4b5357');g.addColorStop(1,'#25292c');c.fillStyle=g;
+    c.beginPath();c.moveTo(-132,14);c.lineTo(-104,14);c.lineTo(-114,70);c.lineTo(-142,70);c.closePath();c.fill();
+    c.fillStyle='#b4602b';this.rr(c,-100,18,7,15,2);c.fill();
+    const bh=pl?19:18;g=c.createLinearGradient(0,-bh,0,bh);g.addColorStop(0,'#5a6165');g.addColorStop(.5,'#34393c');g.addColorStop(1,'#1f2326');c.fillStyle=g;this.rr(c,-152,-bh,62,bh*2,8);c.fill();
+    c.fillStyle='#b4602b';c.fillRect(-122,-bh,6,bh*2);
+    const th=pl?14:11;g=c.createLinearGradient(0,-th,0,th);g.addColorStop(0,'#f3eee2');g.addColorStop(.5,'#aeb2b0');g.addColorStop(1,'#656b6e');c.fillStyle=g;c.fillRect(-92,-th,66,th*2);
+    if(pl){c.fillStyle='rgba(35,39,42,.45)';for(let i=0;i<5;i++)c.fillRect(-86+i*12,-th,4,th*2)}else{c.fillStyle='#b4602b';c.fillRect(-72,-th,4,th*2)}
+    const ex=pl?6.5:4.5;g=c.createLinearGradient(0,-th,0,th);g.addColorStop(0,'#e8b184');g.addColorStop(.5,'#c0713a');g.addColorStop(1,'#7c3410');c.fillStyle=g;
+    c.beginPath();c.moveTo(-26,-th-1);c.lineTo(0,-ex);c.lineTo(0,ex);c.lineTo(-26,th+1);c.closePath();c.fill();
+    c.strokeStyle='#efe3c8';c.lineWidth=1.4;c.beginPath();c.moveTo(0,-ex);c.lineTo(0,ex);c.stroke();
+    c.globalCompositeOperation='lighter';
+    const r=pl?22:15,ga=pl?.9:.35+.5*this.p.charge;g=c.createRadialGradient(3,0,0,3,0,r);g.addColorStop(0,pl?`rgba(255,240,215,${ga*fl})`:`rgba(232,170,110,${ga*fl})`);g.addColorStop(1,'rgba(180,96,43,0)');c.fillStyle=g;c.beginPath();c.arc(3,0,r,0,TAU);c.fill();
+    c.restore();
+  }
+  drawLabels(c){
+    if(this.W<470)return;const gs=this.gs,pl=this.mode==='plasma';
+    c.font=`${Math.max(10,11*gs)}px "Segoe UI",Arial,sans-serif`;c.fillStyle='rgba(239,231,214,.72)';c.textBaseline='alphabetic';
+    c.textAlign='left';c.fillText(pl?'Plasma torch: arc heats the powder stream':'Spray gun: charges powder in the air stream',14,this.H-14);
+    c.textAlign='right';c.fillText(pl?'Metal workpiece':'Grounded metal workpiece',this.W-14,this.H-14);
+    if(this.mean>.08){const lab=pl?'Dense plasma coating':this.cured?'Cured, uniform film':'Powder layer';c.fillStyle='#f3c9a0';c.fillText(lab,this.W-14,this.py-this.Ht*1.7-6)}
+    if(pl&&this.opts.callouts)this.drawCallouts(c);
+  }
+  /* NEW: A-D badges with leader lines; legend below the canvas explains them */
+  drawCallouts(c){
+    const g=this.gs,d=this.dir,pp=this.perp,N=this.N0,t=Math.tan(this.alpha);
+    const surf=this.py-this.hAt(this.tx)*this.Ht,Lc=(surf-N.y)/d.y,left=this.cx+this.off-this.Lp/2;
+    const ax=N.x-d.x*100*g,ay=N.y-d.y*100*g;
+    const bx=N.x+d.x*Lc*.55,by=N.y+d.y*Lc*.55,bw=Lc*.55*t*1.4+34*g;
+    const dx=left+this.Lp*.12,dy=this.py-this.Ht*.5;
+    const items=[
+      ['A',ax,ay,ax+70*g,ay-6*g],
+      ['B',bx,by,bx-pp.x*bw,by-pp.y*bw],
+      ['C',this.tx,surf,this.tx-this.fp-38*g,surf-32*g],
+      ['D',dx,dy,dx,this.py-this.Ht*2.8-16*g]
+    ];
+    const r=Math.max(9,10*g);
+    c.save();c.textAlign='center';c.textBaseline='middle';
+    for(const [l,tx,ty,x0,y0] of items){
+      const x=Math.min(this.W-r-4,Math.max(r+4,x0)),y=Math.max(r+4,y0);
+      c.strokeStyle='rgba(243,201,160,.75)';c.lineWidth=1.2;
+      c.beginPath();c.moveTo(x,y);c.lineTo(tx,ty);c.stroke();
+      c.fillStyle='#fff';c.beginPath();c.arc(tx,ty,2.4,0,TAU);c.fill();
+      c.fillStyle='#b4602b';c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
+      c.strokeStyle='#f3c9a0';c.lineWidth=1.5;c.stroke();
+      c.fillStyle='#fff';c.font=`700 ${r*1.15}px "Segoe UI",Arial,sans-serif`;c.fillText(l,x,y+.5);
+    }
+    c.restore();
+  }
+}
+
+/* scene manager */
+const scenes=[];let lastT=performance.now();
+function frame(ts){const dt=(ts-lastT)/1000;lastT=ts;
+  for(const s of scenes)if(s.visible&&!document.hidden&&!s.frozen){s.update(dt);s.draw();if(s.onFrame)s.onFrame(dt)}
+  requestAnimationFrame(frame)}
+function watch(s,onVis){scenes.push(s);new IntersectionObserver(es=>es.forEach(e=>{const first=!s.visible&&e.isIntersecting;s.visible=e.isIntersecting;if(first&&onVis)onVis()}),{threshold:.25}).observe(s.cv)}
+
+/* hero */
+const hero=new Scene($('#heroCanvas'),'electro',{auto:true,onState:st=>{$$('#phase span').forEach(sp=>sp.classList.toggle('on',(st==='spray'&&sp.dataset.p==='spray')||(st==='bake'&&sp.dataset.p==='bake')||(st==='done'&&sp.dataset.p==='done')))}});
+hero.p.charge=.8;hero.p.feed=.6;
+if(reduce)hero.freeze();else watch(hero);
+
+/* simulation */
+const stepsE=[['Prepare the powder','Crush, mill and sieve the dry constituents to about 40–90 μm.'],['Charge the particles','Powder in an air stream passes through a high-voltage or friction gun.'],['Deposit on the metal','Negatively charged particles are attracted to the grounded workpiece.'],['Bake and cure','The powder melts into a uniform coating; thermosetting systems also cross-link.']];
+const stepsP=[['Prepare fine powder','A fine mixture of the coating constituents is supplied.'],['Generate the plasma','An electric arc produces a high-temperature plasma stream.'],['Direct the stream','The plasma carries the coating material onto the workpiece.'],['Form the coating','A dense, less-porous and strongly adhered coating is built up.']];
+const sim=new Scene($('#simCanvas'),'electro',{callouts:true,onState:(st)=>{simState=st;renderSteps();$('#b-spray').textContent=st==='spray'?'Pause spraying':'Start spraying'}});
+let simState='idle',activeM='electro';
+function renderSteps(){
+  const arr=activeM==='electro'?stepsE:stepsP;
+  const on=simState==='spray'?[1,2]:simState==='bake'?[3]:simState==='done'?[3]:[];
+  $('#steps').innerHTML=arr.map((s,i)=>`<li class="${on.includes(i)?'on':(i===0?'done':'')}"><div class="n">${i+1}</div><div><b>${s[0]}</b><span>${s[1]}</span></div></li>`).join('');
+  const st={idle:'Ready',spray:'Spraying',bake:'Baking',done:activeM==='electro'?'Cured':'Coated',clear:'Ready'}[simState]||'Ready';$('#r-stage').textContent=st;
+}
+function readValue(id){return +$(id).value}
+function updateSim(){
+  if(activeM==='electro'){
+    const c=readValue('#charge'),f=readValue('#feed');sim.p.charge=c/100;sim.p.feed=f/100;$('#charge-o').textContent=c+'%';$('#feed-o').textContent=f+'%';
+    $('#r-lab2').textContent='Powder transfer';$('#r-t').textContent=c>70?'High':c>35?'Medium':'Low';
+    let m=c<30?['Low charge','Electrostatic attraction is weak, so less powder sticks and more rebounds from the metal.']:f>85?['High powder feed','More powder is supplied, but excessive feed does not guarantee a better finish.']:c>65&&f>35?['Balanced deposition','Charged particles are drawn to the grounded metal. Next, bake the workpiece so the powder melts and forms the coating.']:['Moderate settings','Adjust charge and feed together, then judge the deposited layer.'];
+    $('#result').innerHTML='<b>'+m[0]+'.</b> '+m[1];
+  }else{
+    const a=readValue('#arc'),f=readValue('#pfeed');sim.p.arc=a/100;sim.p.feed=f/100;$('#arc-o').textContent=a+'%';$('#pfeed-o').textContent=f+'%';
+    $('#r-lab2').textContent='Particle melting';$('#r-t').textContent=a>70?'High':a>35?'Medium':'Low';
+    let m=a<30?['Low arc energy','The stream may not process the powder effectively, so fewer particles stick.']:f>85?['High powder feed','Excessive feed can overload the stream; a balanced feed matters.']:a>60&&f>30?['Balanced plasma delivery','The arc-generated plasma carries coating material to the workpiece and builds a dense layer.']:['Moderate delivery','Consider the relationship between arc energy and powder feed.'];
+    $('#result').innerHTML='<b>'+m[0]+'.</b> '+m[1];
+  }
+}
+function setMethod(m){
+  activeM=m;$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.m===m));
+  $('#ctl-e').hidden=m!=='electro';$('#ctl-p').hidden=m!=='plasma';$('#b-bake').hidden=m!=='electro';
+  $('#plLegend').hidden=m!=='plasma';
+  $('#s-title').textContent=m==='electro'?'Electrostatic deposition':'Plasma spraying';
+  $('#s-note').textContent=m==='electro'?'Electrostatic spraying uses particle charge to hold powder on the metal until the bake stage fuses it.':'The notes describe plasma coatings as dense, less porous and strongly adhered. No separate bake stage is described.';
+  sim.setMode(m);updateSim();sim.start();
+}
+$$('.tab').forEach(t=>t.addEventListener('click',()=>setMethod(t.dataset.m)));
+['charge','feed','arc','pfeed'].forEach(id=>$('#'+id).addEventListener('input',updateSim));
+$('#b-spray').addEventListener('click',()=>{if(sim.state==='spray')sim.pause();else sim.start()});
+$('#b-bake').addEventListener('click',()=>{if(!sim.bake())$('#result').innerHTML='<b>Spray first.</b> Build up a powder layer on the panel, then bake it to fuse the coating.'});
+$('#b-clear').addEventListener('click',()=>{sim.clear();updateSim()});
+$('#conv').addEventListener('change',e=>{sim.conveyor=e.target.checked});
+let rt=0;sim.onFrame=dt=>{rt+=dt;if(rt>.12){rt=0;$('#r-build').textContent=Math.min(100,Math.round(sim.mean/.85*100))+'%'}};
+watch(sim,()=>{if(!reduce&&sim.state==='idle'&&sim.mean<.02)sim.start()});
+$('#s-note').textContent='Electrostatic spraying uses particle charge to hold powder on the metal until the bake stage fuses it.';
+renderSteps();updateSim();
+
+/* ---------- challenge ---------- */
+const scen=[
+ {q:'A metal component needs a uniform powder film applied with charged dry particles, followed by baking.',a:'electro',fb:{electro:'Correct. Electrostatic spraying charges dry powder in a gun, deposits it on the metal by attraction, then bakes it into a uniform coating.',plasma:'Not quite. Plasma spraying uses an arc-generated plasma stream. Charged particles followed by baking point to electrostatic spraying.',paint:'This describes a dry powder process, not solvent-based liquid paint. Try again.'}},
+ {q:'A coating is built from fine powder carried in an arc-generated, high-temperature stream, giving a dense, strongly adhered layer.',a:'plasma',fb:{plasma:'Correct. An electric arc produces the plasma stream, which carries the coating powder to the workpiece.',electro:'Not quite. Electrostatic spraying relies on charged particles and a bake stage. The clue describes an arc-generated plasma stream.',paint:'Solvent-based liquid paint does not use a powder stream or an arc. Try again.'}}
+];
+const opts=[['plasma','Plasma spraying','Use an electric arc to create a high-temperature plasma stream.'],['electro','Electrostatic spraying','Charge powder in a gun, deposit it, then bake.'],['paint','Solvent-based liquid painting','Apply a liquid coating that contains solvent.']];
+let si=0;
+function renderScen(){
+  const s=scen[si];$('#c-count').textContent=`Scenario ${si+1} of ${scen.length}`;$('#c-q').textContent=s.q;
+  $('#c-fb').className='feedback';$('#c-fb').textContent='Select a route to receive feedback.';$('#c-next').hidden=true;$('#c-restart').hidden=true;
+  $('#c-choices').innerHTML=opts.map((o,i)=>`<button class="choice" data-c="${o[0]}"><span class="k">${String.fromCharCode(65+i)}</span><span><b>${o[1]}</b><span class="d">${o[2]}</span></span></button>`).join('');
+  $$('.choice').forEach(b=>b.addEventListener('click',()=>{
+    const good=b.dataset.c===s.a;if($('#c-next').hidden===false||$('#c-restart').hidden===false)return;
+    b.classList.add(good?'ok':'no');$('#c-fb').className='feedback '+(good?'good':'bad');$('#c-fb').textContent=s.fb[b.dataset.c];
+    if(good){$$('.choice').forEach(x=>x.disabled=true);if(si<scen.length-1)$('#c-next').hidden=false;else{$('#c-restart').hidden=false}}
+  }));
+}
+$('#c-next').addEventListener('click',()=>{si++;renderScen()});$('#c-restart').addEventListener('click',()=>{si=0;renderScen()});renderScen();
+
+/* ---------- constituents ---------- */
+$$('#clist button').forEach(b=>{
+  const on=()=>{$$('#clist button').forEach(x=>x.classList.toggle('on',x===b));$('#pSvg').dataset.focus=b.dataset.k};
+  b.addEventListener('click',()=>{if(b.classList.contains('on')){b.classList.remove('on');$('#pSvg').dataset.focus=''}else on()});
+  b.addEventListener('mouseenter',()=>{$('#pSvg').dataset.focus=b.dataset.k});
+  b.addEventListener('mouseleave',()=>{const a=$('#clist button.on');$('#pSvg').dataset.focus=a?a.dataset.k:''});
+  b.addEventListener('focus',()=>{$('#pSvg').dataset.focus=b.dataset.k});
+});
+
+/* ---------- flashcards ---------- */
+const cards=[
+ ['What is powder coating?','A dry coating technique using a thermoplastic or thermosetting resin with pigments, fillers and additives. It does not use a solvent-based liquid paint.'],
+ ['What attracts the powder to the metal in electrostatic spraying?','Powder particles are charged in the gun and are electrostatically attracted to the metal workpiece.'],
+ ['What particle size is stated for electrostatic powder?','About 40–90 μm after crushing and milling, followed by sieving.'],
+ ['What happens after electrostatic deposition?','The workpiece is baked so the powder melts into a uniform coating. Thermosetting systems also cross-link.'],
+ ['What creates the plasma in plasma spraying?','An electric arc creates the high-temperature plasma stream (about 1500°C in the supplied notes). The stream is directed at the workpiece.'],
+ ['How do plasma coatings compare, according to the notes?','They are described as dense, less porous and strongly adhered.'],
+ ['Name benefits of powder coating from the notes.','No solvent, higher hardness, chemical resistance and greater mechanical strength than paint or enamel.'],
+ ['Which solid lubricants can be applied as dry films?','Graphite, MoS₂ and tungsten disulphide, applied with suitable binders.']
+];
+let ci=0;
+function renderCard(){const c=cards[ci];$('#fc').classList.remove('flip');$('#fc-n').textContent=`Card ${ci+1} of ${cards.length}`;$('#fc-q').textContent=c[0];$('#fc-a').textContent=c[1]}
+function flip(){$('#fc').classList.toggle('flip')}
+$('#fcIn').addEventListener('click',flip);$('#fc-flip').addEventListener('click',flip);
+$('#fcIn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}else if(e.key==='ArrowRight'){$('#fc-next').click()}else if(e.key==='ArrowLeft'){$('#fc-prev').click()}});
+$('#fc-next').addEventListener('click',()=>{ci=(ci+1)%cards.length;renderCard()});$('#fc-prev').addEventListener('click',()=>{ci=(ci-1+cards.length)%cards.length;renderCard()});renderCard();
+
+/* ---------- quiz ---------- */
+const qs=[
+ {q:'What is the stated powder particle size before electrostatic spraying?',a:['4–9 μm','40–90 μm','400–900 μm'],c:1,e:'The constituents are crushed and milled to about 40–90 μm, then sieved.'},
+ {q:'How do powder particles reach the metal in electrostatic spraying?',a:['Magnetic attraction','Electrostatic attraction of charged particles','Solvent evaporation'],c:1,e:'The powder is charged in the gun and attracted to the metal workpiece.'},
+ {q:'What is the next step after electrostatic powder deposition?',a:['Baking','Acid etching','Water quenching'],c:0,e:'Baking melts the powder into a uniform coating; thermosetting systems also cross-link.'},
+ {q:'What generates the plasma in plasma spraying?',a:['A friction roller','An electric arc','A solvent flame'],c:1,e:'An electric arc produces the high-temperature plasma stream.'},
+ {q:'Which benefit is highlighted in the supplied powder-coating notes?',a:['Higher chemical resistance','Needs solvent in the coating','Always thinner than paint'],c:0,e:'The notes describe better chemical resistance, higher hardness and greater mechanical strength.'},
+ {q:'What makes up the matrix of a powder coating?',a:['A thermoplastic resin, or a thermosetting resin with a hardener','Only pigment','Water and solvent'],c:0,e:'Resin forms the matrix; pigments, fillers and additives are added to it.'},
+ {q:'How do the notes describe plasma-sprayed coatings?',a:['Highly porous and weakly bonded','Dense, less porous and strongly adhered','Liquid films that need solvent'],c:1,e:'The notes describe a denser, less-porous, strongly adhered coating.'},
+ {q:'Which solid lubricants can be applied as dry films?',a:['Graphite, MoS₂ and tungsten disulphide','Chalk, gypsum and sand','Acetone and toluene'],c:0,e:'These solid lubricants can be applied with suitable binders.'}
+];
+let qi=0,score=0,answered=false;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function renderQ(){
+  const q=qs[qi];answered=false;$('#q-count').textContent=`Question ${qi+1} of ${qs.length}`;$('#q-prog').style.width=(qi/qs.length*100)+'%';
+  const order=shuffle(q.a.map((t,i)=>({t,i})));
+  $('#q-body').innerHTML=`<h4>${q.q}</h4><div class="answers">${order.map((o,k)=>`<button class="answer" data-i="${o.i}">${String.fromCharCode(65+k)}. ${o.t}</button>`).join('')}</div><div class="qfb" id="qfb" aria-live="polite">Choose one answer.</div><button class="btn" id="qnext" disabled>${qi===qs.length-1?'See result':'Next question'}</button>`;
+  $$('.answer').forEach(b=>b.addEventListener('click',()=>{
+    if(answered)return;answered=true;const ok=+b.dataset.i===q.c;if(ok)score++;
+    $$('.answer').forEach(x=>{x.disabled=true;if(+x.dataset.i===q.c)x.classList.add('correct');else if(x===b)x.classList.add('wrong')});
+    $('#qfb').textContent=(ok?'Correct. ':'Not quite. ')+q.e;$('#qnext').disabled=false}));
+  $('#qnext').addEventListener('click',()=>{if(!answered)return;if(qi<qs.length-1){qi++;renderQ()}else showScore()});
+}
+function showScore(){
+  $('#q-prog').style.width='100%';$('#q-count').textContent='Completed';
+  const msg=score===qs.length?'Excellent. You have mastered the key points.':score>=qs.length*.6?'Good work. Review the flashcards for anything you missed, then try again.':'Review the flashcards and give it another attempt.';
+  $('#q-body').innerHTML=`<div class="score"><div class="big">${score} / ${qs.length}</div><p>${msg}</p><button class="btn pri" id="retry">Try again</button></div>`;
+  $('#retry').addEventListener('click',()=>{qi=0;score=0;renderQ()});
+}
+renderQ();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
